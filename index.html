@@ -1,64 +1,633 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Budget Foyer V3</title>
-<link rel="manifest" href="manifest.json">
-<style>
-body{margin:0;font-family:-apple-system;background:#0b1020;color:white}
-.page{display:none;padding:20px}
-.page.active{display:block}
-nav{position:fixed;bottom:0;width:100%;display:flex;background:#111}
-button{flex:1;padding:15px;border:none;background:none;color:#aaa}
-button.active{color:#fff}
-.card{background:#1a1f35;padding:20px;border-radius:20px;margin-bottom:15px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#070A12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Budget Foyer" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icon-180.png" />
+  <title>Budget Foyer — V2</title>
+
+  <style>
+    :root {
+      --bg: #f5f6fa;
+      --bg2: #ffffff;
+      --surface: rgba(255,255,255,.78);
+      --surface2: rgba(255,255,255,.96);
+      --stroke: rgba(20,25,40,.10);
+      --text: #10131d;
+      --muted: rgba(16,19,29,.58);
+      --muted2: rgba(16,19,29,.38);
+      --accent: #111827;
+      --blue: #246BFE;
+      --green: #18B979;
+      --red: #F04452;
+      --orange: #FF9F2D;
+      --purple: #725CFF;
+      --shadow: 0 24px 70px rgba(16,24,40,.14);
+      --radius: 28px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #050712;
+      --bg2: #0b1020;
+      --surface: rgba(255,255,255,.075);
+      --surface2: rgba(255,255,255,.11);
+      --stroke: rgba(255,255,255,.11);
+      --text: #F8FAFC;
+      --muted: rgba(248,250,252,.62);
+      --muted2: rgba(248,250,252,.40);
+      --accent: #FFFFFF;
+      --blue: #61A0FF;
+      --green: #35D892;
+      --red: #FF6673;
+      --orange: #FFB65C;
+      --purple: #A18BFF;
+      --shadow: 0 28px 90px rgba(0,0,0,.40);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overscroll-behavior: none;
+    }
+
+    body {
+      min-height: 100svh;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(36,107,254,.20), transparent 30%),
+        radial-gradient(circle at 100% 6%, rgba(114,92,255,.18), transparent 34%),
+        linear-gradient(180deg, var(--bg2), var(--bg));
+      overflow: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      height: 100svh;
+      margin: 0 auto;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        15px
+        max(12px, env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 12px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 48px;
+    }
+
+    .title small {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-weight: 750;
+      font-size: 12px;
+    }
+
+    .version {
+      padding: 3px 7px;
+      border-radius: 999px;
+      color: var(--blue);
+      background: rgba(36,107,254,.12);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .title h1 {
+      margin: 2px 0 0;
+      font-size: 28px;
+      line-height: 1;
+      letter-spacing: -1px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .round {
+      width: 42px;
+      height: 42px;
+      border-radius: 16px;
+      border: 1px solid var(--stroke);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      box-shadow: 0 12px 28px rgba(0,0,0,.08);
+      backdrop-filter: blur(24px);
+    }
+
+    .round svg, .tab svg, .cat-icon svg, .tx-icon svg {
+      width: 21px;
+      height: 21px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .balance-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 34px;
+      padding: 20px;
+      background:
+        linear-gradient(145deg, rgba(36,107,254,.95), rgba(114,92,255,.88));
+      box-shadow: var(--shadow);
+      color: #fff;
+      min-height: 190px;
+    }
+
+    .balance-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 80% 10%, rgba(255,255,255,.30), transparent 22%),
+        radial-gradient(circle at 10% 90%, rgba(255,255,255,.20), transparent 25%);
+      pointer-events: none;
+    }
+
+    .card-content { position: relative; z-index: 1; }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pill {
+      font-size: 12px;
+      font-weight: 850;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.16);
+      border: 1px solid rgba(255,255,255,.18);
+    }
+
+    .label {
+      color: rgba(255,255,255,.72);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .balance {
+      margin: 12px 0 18px;
+      font-size: 46px;
+      line-height: .92;
+      letter-spacing: -2.3px;
+      font-weight: 900;
+    }
+
+    .balance span {
+      font-size: 20px;
+      letter-spacing: -.5px;
+      opacity: .75;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat {
+      padding: 11px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.13);
+    }
+
+    .stat small {
+      display: block;
+      color: rgba(255,255,255,.66);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 17px;
+      letter-spacing: -.4px;
+    }
+
+    .content {
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto auto auto 1fr;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      padding: 0 2px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 19px;
+      letter-spacing: -.5px;
+    }
+
+    .section-head button {
+      border: 0;
+      background: transparent;
+      color: var(--blue);
+      font-weight: 850;
+      font-size: 13px;
+      padding: 0;
+    }
+
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 9px;
+    }
+
+    .cat {
+      border: 1px solid var(--stroke);
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 11px 8px;
+      min-height: 90px;
+      backdrop-filter: blur(24px);
+      box-shadow: 0 12px 30px rgba(0,0,0,.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cat-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      color: var(--blue);
+      background: rgba(36,107,254,.12);
+    }
+
+    .cat:nth-child(2) .cat-icon { color: var(--green); background: rgba(24,185,121,.13); }
+    .cat:nth-child(3) .cat-icon { color: var(--orange); background: rgba(255,159,45,.15); }
+    .cat:nth-child(4) .cat-icon { color: var(--purple); background: rgba(114,92,255,.14); }
+
+    .cat p {
+      margin: 0;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 11px;
+    }
+
+    .cat strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 14px;
+      letter-spacing: -.25px;
+    }
+
+    .transactions {
+      min-height: 0;
+      overflow: hidden;
+      border: 1px solid var(--stroke);
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 12px;
+      backdrop-filter: blur(24px);
+    }
+
+    .tx-list {
+      height: 100%;
+      overflow: hidden;
+      display: grid;
+      align-content: start;
+      gap: 8px;
+    }
+
+    .tx {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 18px;
+      background: rgba(127,127,127,.08);
+    }
+
+    .tx-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      background: var(--surface2);
+    }
+
+    .tx h3 {
+      margin: 0;
+      font-size: 14px;
+      letter-spacing: -.2px;
+    }
+
+    .tx p {
+      margin: 3px 0 0;
+      color: var(--muted2);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .amount {
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: -.2px;
+    }
+
+    .neg { color: var(--red); }
+    .pos { color: var(--green); }
+
+    .tabbar {
+      height: 64px;
+      border-radius: 25px;
+      padding: 7px;
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 5px;
+      border: 1px solid var(--stroke);
+      background: var(--surface);
+      backdrop-filter: blur(28px);
+      box-shadow: 0 18px 55px rgba(0,0,0,.15);
+    }
+
+    .tab {
+      border: 0;
+      border-radius: 18px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      gap: 2px;
+      font-size: 10.5px;
+      font-weight: 850;
+    }
+
+    .tab svg { width: 20px; height: 20px; }
+    .tab.active {
+      background: var(--surface2);
+      color: var(--blue);
+      box-shadow: 0 8px 24px rgba(0,0,0,.06);
+    }
+
+    .theme-panel {
+      position: fixed;
+      inset: auto 14px calc(82px + env(safe-area-inset-bottom)) 14px;
+      max-width: 402px;
+      margin: 0 auto;
+      padding: 12px;
+      border-radius: 26px;
+      background: var(--surface2);
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(30px);
+      display: none;
+      z-index: 50;
+    }
+
+    .theme-panel.open { display: block; }
+
+    .theme-panel h3 {
+      margin: 4px 6px 10px;
+      font-size: 16px;
+      letter-spacing: -.3px;
+    }
+
+    .theme-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .theme-option {
+      border: 1px solid var(--stroke);
+      background: rgba(127,127,127,.08);
+      color: var(--text);
+      border-radius: 18px;
+      padding: 12px 8px;
+      font-weight: 850;
+    }
+
+    .theme-option.active {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: rgba(36,107,254,.12);
+    }
+
+    @media (orientation: landscape) and (max-height: 520px) {
+      body { overflow: auto; }
+      .app {
+        max-width: 920px;
+        height: auto;
+        min-height: 100svh;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto 1fr auto;
+        padding: max(10px, env(safe-area-inset-top)) 16px max(10px, env(safe-area-inset-bottom));
+      }
+
+      .topbar, .tabbar { grid-column: 1 / -1; }
+      .balance-card { min-height: 250px; }
+      .content { grid-template-rows: auto auto auto 1fr; }
+      .transactions { min-height: 220px; }
+      .theme-panel { max-width: 460px; }
+    }
+  </style>
 </head>
+
 <body>
+  <main class="app">
+    <header class="topbar">
+      <div class="title">
+        <small>Budget Foyer <span class="version">V2</span></small>
+        <h1>Dashboard</h1>
+      </div>
 
-<div id="dashboard" class="page active">
-<h2>Dashboard (V3)</h2>
-<div class="card">Solde : 2846€</div>
-<div class="card">Revenus : +3420€</div>
-<div class="card">Dépenses : -1874€</div>
-</div>
+      <div class="actions">
+        <button class="round" id="themeBtn" aria-label="Changer le thème">
+          <svg viewBox="0 0 24 24"><path d="M12 3v2M12 19v2M5.64 5.64l1.42 1.42M16.94 16.94l1.42 1.42M3 12h2M19 12h2M5.64 18.36l1.42-1.42M16.94 7.06l1.42-1.42"/><circle cx="12" cy="12" r="4"/></svg>
+        </button>
+        <div class="round" aria-label="Profil">
+          <svg viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg>
+        </div>
+      </div>
+    </header>
 
-<div id="transactions" class="page">
-<h2>Transactions</h2>
-<div class="card">Carrefour -64€</div>
-<div class="card">Salaire +1700€</div>
-</div>
+    <section class="balance-card">
+      <div class="card-content">
+        <div class="card-top">
+          <div>
+            <div class="label">Solde disponible</div>
+            <div class="pill">Mai 2026</div>
+          </div>
+          <div class="pill">+12,4%</div>
+        </div>
 
-<div id="budget" class="page">
-<h2>Budget</h2>
-<div class="card">Maison 684€</div>
-</div>
+        <div class="balance">2 846<span>,70 €</span></div>
 
-<div id="settings" class="page">
-<h2>Réglages</h2>
-<div class="card">Mode sombre / clair</div>
-</div>
+        <div class="stat-row">
+          <div class="stat">
+            <small>Revenus</small>
+            <strong>+3 420 €</strong>
+          </div>
+          <div class="stat">
+            <small>Dépenses</small>
+            <strong>-1 874 €</strong>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<nav>
-<button onclick="go('dashboard',this)" class="active">Accueil</button>
-<button onclick="go('transactions',this)">Opérations</button>
-<button onclick="go('budget',this)">Budget</button>
-<button onclick="go('settings',this)">Réglages</button>
-</nav>
+    <section class="content">
+      <div class="section-head">
+        <h2>Catégories</h2>
+        <button>Tout voir</button>
+      </div>
 
-<script>
-function go(page,el){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-document.getElementById(page).classList.add('active');
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-el.classList.add('active');
-}
-if('serviceWorker' in navigator){
-navigator.serviceWorker.register('sw.js');
-}
-</script>
+      <div class="categories">
+        <article class="cat">
+          <div class="cat-icon"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg></div>
+          <div><p>Maison</p><strong>684 €</strong></div>
+        </article>
+        <article class="cat">
+          <div class="cat-icon"><svg viewBox="0 0 24 24"><path d="M6 6h15l-2 9H8L6 3H3"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></div>
+          <div><p>Courses</p><strong>412 €</strong></div>
+        </article>
+        <article class="cat">
+          <div class="cat-icon"><svg viewBox="0 0 24 24"><path d="M3 13h18l-2-6H5z"/><path d="M5 13v5M19 13v5"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></div>
+          <div><p>Auto</p><strong>238 €</strong></div>
+        </article>
+        <article class="cat">
+          <div class="cat-icon"><svg viewBox="0 0 24 24"><path d="M4 7h16v12H4z"/><path d="M8 7l2-4h4l2 4"/><path d="M9 13h6"/></svg></div>
+          <div><p>Loisirs</p><strong>96 €</strong></div>
+        </article>
+      </div>
 
+      <div class="section-head">
+        <h2>Opérations</h2>
+        <button>Filtrer</button>
+      </div>
+
+      <section class="transactions">
+        <div class="tx-list">
+          <article class="tx">
+            <div class="tx-icon"><svg viewBox="0 0 24 24"><path d="M6 6h15l-2 9H8L6 3H3"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></div>
+            <div><h3>Carrefour Market</h3><p>Aujourd’hui · Courses</p></div>
+            <div class="amount neg">-64,28 €</div>
+          </article>
+          <article class="tx">
+            <div class="tx-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7H14a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            <div><h3>Salaire</h3><p>Hier · Revenu</p></div>
+            <div class="amount pos">+1 710 €</div>
+          </article>
+          <article class="tx">
+            <div class="tx-icon"><svg viewBox="0 0 24 24"><path d="M4 20V5a2 2 0 0 1 2-2h8v17"/><path d="M14 8h2a3 3 0 0 1 3 3v7a2 2 0 0 0 2 2"/><path d="M7 8h4"/></svg></div>
+            <div><h3>TotalEnergies</h3><p>2 mai · Auto</p></div>
+            <div class="amount neg">-72,10 €</div>
+          </article>
+          <article class="tx">
+            <div class="tx-icon"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
+            <div><h3>Bouygues Telecom</h3><p>1 mai · Abonnement</p></div>
+            <div class="amount neg">-29,99 €</div>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <nav class="tabbar">
+      <button class="tab active">
+        <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+        Accueil
+      </button>
+      <button class="tab">
+        <svg viewBox="0 0 24 24"><path d="M7 7h14"/><path d="M7 17h14"/><path d="M3 7h.01"/><path d="M3 17h.01"/></svg>
+        Opérations
+      </button>
+      <button class="tab">
+        <svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 16v-5"/><path d="M12 16V8"/><path d="M16 16v-3"/></svg>
+        Budget
+      </button>
+      <button class="tab">
+        <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.4 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.32.4.83.6 1.34.6H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg>
+        Réglages
+      </button>
+    </nav>
+  </main>
+
+  <aside class="theme-panel" id="themePanel">
+    <h3>Apparence</h3>
+    <div class="theme-options">
+      <button class="theme-option" data-mode="auto">Auto</button>
+      <button class="theme-option" data-mode="light">Jour</button>
+      <button class="theme-option" data-mode="dark">Nuit</button>
+    </div>
+  </aside>
+
+  <script>
+    const VERSION = "V2";
+    const root = document.documentElement;
+    const panel = document.getElementById("themePanel");
+    const themeBtn = document.getElementById("themeBtn");
+    const options = [...document.querySelectorAll(".theme-option")];
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function currentMode() {
+      return localStorage.getItem("budget-theme-mode") || "auto";
+    }
+
+    function applyTheme(mode = currentMode()) {
+      const isDark = mode === "dark" || (mode === "auto" && media.matches);
+      root.dataset.theme = isDark ? "dark" : "light";
+      document.querySelector('meta[name="theme-color"]').setAttribute("content", isDark ? "#070A12" : "#F5F6FA");
+      options.forEach(btn => btn.classList.toggle("active", btn.dataset.mode === mode));
+    }
+
+    themeBtn.addEventListener("click", () => panel.classList.toggle("open"));
+
+    options.forEach(btn => {
+      btn.addEventListener("click", () => {
+        localStorage.setItem("budget-theme-mode", btn.dataset.mode);
+        applyTheme(btn.dataset.mode);
+        panel.classList.remove("open");
+      });
+    });
+
+    media.addEventListener("change", () => applyTheme());
+    applyTheme();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js");
+      });
+    }
+  </script>
 </body>
 </html>
